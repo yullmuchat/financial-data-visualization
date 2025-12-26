@@ -6,7 +6,7 @@
 
 1. **회사 검색**: corp.xml 데이터베이스에서 회사명, 영문명, 종목코드로 검색
 2. **재무 데이터 시각화**: OpenDart API로 실제 재무 데이터를 가져와 차트로 시각화
-3. **AI 분석**: Gemini AI가 재무 정보를 쉽게 분석하여 설명
+3. **AI 분석**: GPT-4o-mini 또는 Gemini AI로 재무 정보를 쉽게 분석하여 설명 (모델 선택 가능)
 
 ## 🚀 시작하기
 
@@ -26,12 +26,20 @@ node scripts/convert-corp-xml.js
 
 ### 3. 환경 변수 설정
 
-`.env.local` 파일을 생성하고 다음 내용을 추가:
+프로젝트 루트에 `.env.local` 파일을 생성하고 다음 내용을 추가:
 
 ```env
-OPENDART_API_KEY=your_opendart_api_key
-GEMINI_API_KEY=your_gemini_api_key
+# OpenDart API Key (필수)
+OPENDART_API_KEY=your_opendart_api_key_here
+
+# OpenAI API Key (선택 - GPT 모델 사용 시)
+OPENAI_API_KEY=your_openai_api_key_here
+
+# Gemini API Key (선택 - Gemini 모델 사용 시)
+GEMINI_API_KEY=your_gemini_api_key_here
 ```
+
+> **참고**: OpenAI와 Gemini 중 최소 하나의 API 키만 있어도 AI 분석 기능을 사용할 수 있습니다.
 
 ### 4. 개발 서버 실행
 
@@ -46,7 +54,7 @@ npm run dev
 - **Frontend**: Next.js 14, React 18, TypeScript
 - **Styling**: Tailwind CSS
 - **Charts**: Recharts
-- **AI**: Google Gemini API
+- **AI**: OpenAI GPT-4o-mini, Google Gemini 2.0 Flash (선택 가능)
 - **API**: OpenDart API
 - **Deployment**: Vercel
 
@@ -56,7 +64,8 @@ npm run dev
 ├── app/
 │   ├── api/                    # API 라우트
 │   │   ├── financial-data/     # OpenDart API 연동
-│   │   └── ai-analysis/        # Gemini AI 분석
+│   │   ├── ai-analysis/        # Gemini AI 분석
+│   │   └── ai-analysis-openai/ # OpenAI GPT 분석
 │   ├── layout.tsx              # 레이아웃
 │   ├── page.tsx                # 메인 페이지
 │   └── globals.css             # 글로벌 스타일
@@ -85,8 +94,9 @@ vercel
 
 Vercel 대시보드에서 다음 환경 변수를 추가:
 
-- `OPENDART_API_KEY`
-- `GEMINI_API_KEY`
+- `OPENDART_API_KEY` (필수)
+- `OPENAI_API_KEY` (선택)
+- `GEMINI_API_KEY` (선택)
 
 ### 3. 배포
 
@@ -99,7 +109,8 @@ vercel --prod
 1. **회사 검색**: 검색창에 회사명이나 종목코드 입력
 2. **회사 선택**: 검색 결과에서 원하는 회사 클릭
 3. **데이터 조회**: 연도와 보고서 유형 선택
-4. **AI 분석**: "AI 분석 시작" 버튼 클릭하여 쉬운 설명 받기
+4. **차트 확인**: 자동 생성된 재무 차트 확인
+5. **AI 분석**: GPT-4o-mini 또는 Gemini 2.0 모델 선택 후 "AI 분석 시작" 클릭
 
 ## 📝 API 정보
 
@@ -108,10 +119,15 @@ vercel --prod
 - 문서: https://opendart.fss.or.kr/
 - 제공 데이터: 단일회사 주요계정 (재무상태표, 손익계산서)
 
+### OpenAI API
+
+- 문서: https://platform.openai.com/docs/
+- 사용 모델: gpt-4o-mini (빠르고 경제적)
+
 ### Gemini API
 
 - 문서: https://ai.google.dev/
-- 사용 모델: gemini-2.0-flash-exp 또는 gemini-2.5-flash
+- 사용 모델: gemini-2.0-flash-exp
 
 ## ⚠️ 주의사항
 

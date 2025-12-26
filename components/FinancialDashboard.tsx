@@ -17,6 +17,7 @@ interface FinancialItem {
   bfefrmtrm_amount: string;
   thstrm_dt: string;
   frmtrm_dt: string;
+  bfefrmtrm_dt?: string;
   fs_div: string;
   sj_div: string;
 }

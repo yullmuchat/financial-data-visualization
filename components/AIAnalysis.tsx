@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Sparkles, RefreshCw } from 'lucide-react';
+import { Sparkles, RefreshCw, Brain, Zap } from 'lucide-react';
 
 interface FinancialItem {
   account_nm: string;
@@ -10,6 +10,7 @@ interface FinancialItem {
   bfefrmtrm_amount: string;
   thstrm_dt: string;
   frmtrm_dt: string;
+  bfefrmtrm_dt?: string;
   fs_div: string;
   sj_div: string;
 }
@@ -24,6 +25,7 @@ export default function AIAnalysis({ financialData, corpName, year }: AIAnalysis
   const [analysis, setAnalysis] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [aiModel, setAiModel] = useState<'openai' | 'gemini'>('openai');
 
   const fetchAnalysis = async () => {
     setIsLoading(true);
@@ -37,7 +39,9 @@ export default function AIAnalysis({ financialData, corpName, year }: AIAnalysis
          '유동자산', '비유동자산', '유동부채', '비유동부채'].includes(item.account_nm)
       );
 
-      const response = await fetch('/api/ai-analysis', {
+      const apiEndpoint = aiModel === 'openai' ? '/api/ai-analysis-openai' : '/api/ai-analysis';
+      
+      const response = await fetch(apiEndpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -121,29 +125,59 @@ export default function AIAnalysis({ financialData, corpName, year }: AIAnalysis
 
   return (
     <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-lg shadow-md p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-4 gap-4">
         <div className="flex items-center gap-2">
           <Sparkles className="w-6 h-6 text-purple-600" />
           <h3 className="text-xl font-bold text-gray-900">AI 재무 분석</h3>
         </div>
         
-        <button
-          onClick={fetchAnalysis}
-          disabled={isLoading}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        >
-          {isLoading ? (
-            <>
-              <RefreshCw className="w-4 h-4 animate-spin" />
-              분석 중...
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-4 h-4" />
-              AI 분석 시작
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-3 flex-wrap">
+          {/* AI 모델 선택 */}
+          <div className="flex bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <button
+              onClick={() => setAiModel('openai')}
+              disabled={isLoading}
+              className={`flex items-center gap-2 px-4 py-2 transition-colors ${
+                aiModel === 'openai'
+                  ? 'bg-green-600 text-white'
+                  : 'bg-white text-gray-700 hover:bg-gray-50'
+              } disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              <Zap className="w-4 h-4" />
+              <span className="text-sm font-medium">GPT-4o-mini</span>
+            </button>
+            <button
+              onClick={() => setAiModel('gemini')}
+              disabled={isLoading}
+              className={`flex items-center gap-2 px-4 py-2 transition-colors ${
+                aiModel === 'gemini'
+                  ? 'bg-purple-600 text-white'
+                  : 'bg-white text-gray-700 hover:bg-gray-50'
+              } disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              <Brain className="w-4 h-4" />
+              <span className="text-sm font-medium">Gemini 2.0</span>
+            </button>
+          </div>
+
+          <button
+            onClick={fetchAnalysis}
+            disabled={isLoading}
+            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {isLoading ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                분석 중...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                AI 분석 시작
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -156,7 +190,11 @@ export default function AIAnalysis({ financialData, corpName, year }: AIAnalysis
         <div className="text-center py-8 text-gray-500">
           <Sparkles className="w-12 h-12 mx-auto mb-3 text-purple-400" />
           <p className="mb-2">AI가 재무 데이터를 쉽게 분석해드립니다.</p>
-          <p className="text-sm">위의 "AI 분석 시작" 버튼을 클릭해주세요.</p>
+          <p className="text-sm">AI 모델을 선택하고 "AI 분석 시작" 버튼을 클릭해주세요.</p>
+          <div className="mt-4 text-xs text-gray-400">
+            <p>💡 GPT-4o-mini: 빠르고 효율적인 분석</p>
+            <p>💡 Gemini 2.0: 구글의 최신 AI 모델</p>
+          </div>
         </div>
       )}
 
